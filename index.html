@@ -146,12 +146,15 @@
     </div>
 
     <div class="reveal" style="margin-top:34px">
-      <div style="font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--butter);margin-bottom:10px">SPEED ×10</div>
-      <div class="video-slot">
-        <div>
-          <b>홍보 영상이 들어갈 자리</b>
-          <small>15초 · 9:16 · 곧 공개됩니다</small>
-        </div>
+      <div style="font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--butter);margin-bottom:10px">THE FILM · 15 SEC</div>
+      <div class="film">
+        <video id="promo" playsinline preload="metadata" poster="assets/promo_poster.jpg">
+          <source src="assets/promo_15s.mp4" type="video/mp4" />
+        </video>
+        <button class="film-play" id="promoPlay" aria-label="홍보 영상 재생">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          <span>15초 광고 보기</span>
+        </button>
       </div>
     </div>
   </div>
@@ -264,6 +267,31 @@ addEventListener('scroll', () => {
   document.querySelector('.nav').style.transform = (y > 240 && y > last) ? 'translateY(-110%)' : 'translateY(0)';
   last = y;
 }, { passive: true });
+
+// ── 홍보 영상 재생 ──
+(() => {
+  const film = document.querySelector('.film');
+  const v = document.getElementById('promo');
+  const btn = document.getElementById('promoPlay');
+  if (!film || !v || !btn) return;
+
+  const start = () => {
+    film.classList.add('playing');
+    v.controls = true;
+    v.muted = false;
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  };
+  btn.addEventListener('click', start);
+  v.addEventListener('click', () => {
+    if (v.paused) start();
+    else { v.pause(); film.classList.remove('playing'); }
+  });
+  v.addEventListener('ended', () => {
+    film.classList.remove('playing');
+    v.controls = false;
+    v.currentTime = 0;
+  });
+})();
 </script>
 </body>
 </html>
